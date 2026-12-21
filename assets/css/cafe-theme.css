@@ -1,0 +1,268 @@
+/* Coffee tones for the page scrollbar. */
+html { scrollbar-gutter: stable; }
+html:has(.home-main) { scroll-behavior: smooth; }
+html:has(.home-main)::-webkit-scrollbar { background: var(--espresso); }
+html:has(.home-main)::-webkit-scrollbar-track { margin-top: 76px; }
+html:has(.home-site-header.is-scrolled)::-webkit-scrollbar { background: var(--cream); }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: var(--warm-beige); }
+::-webkit-scrollbar-thumb {
+  background: var(--coffee-brown);
+  border: 3px solid var(--warm-beige);
+  border-radius: 12px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--caramel); }
+@supports not selector(::-webkit-scrollbar) {
+  html { scrollbar-color: var(--coffee-brown) var(--warm-beige); scrollbar-width: thin; }
+}
+
+/* The café header: equal side columns keep the links on the page centerline. */
+.site-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 18px;
+  background: var(--cream);
+  border-bottom: 1px solid var(--border);
+}
+.site-header .brand { grid-column: 1; justify-self: start; }
+.site-header .public-nav { display: contents; }
+.public-nav-links { grid-column: 2; justify-self: center; gap: clamp(2px, .7vw, 12px); }
+.site-header .public-header-actions { grid-column: 3; justify-self: end; margin: 0; gap: 14px; }
+.public-header-actions form { margin: 0; }
+.site-header .public-nav-links a,
+.member-nav a {
+  position: relative;
+  padding: 10px 11px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--coffee-brown);
+  white-space: nowrap;
+  text-decoration: none;
+}
+.site-header .public-nav-links a::after,
+.member-nav a::after {
+  position: absolute;
+  right: 11px;
+  bottom: 3px;
+  left: 11px;
+  height: 2px;
+  background: var(--caramel);
+  content: '';
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .24s ease;
+}
+.site-header .public-nav-links a:hover::after,
+.site-header .public-nav-links a:focus-visible::after,
+.site-header .public-nav-links a[aria-current="location"]::after,
+.member-nav a:hover::after, .member-nav a:focus-visible::after,
+.member-nav a.current::after { transform: scaleX(1); }
+.site-header .public-nav-links a:hover,
+.site-header .public-nav-links a[aria-current="location"],
+.member-nav a.current, .member-nav a:hover { color: var(--espresso); background: transparent; }
+.site-header .public-header-actions .public-login-link {
+  position: relative;
+  padding: 8px 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--espresso);
+  font-weight: 700;
+  text-decoration: none;
+}
+.site-header .public-login-link::after,
+.site-header .public-join-link::after {
+  position: absolute;
+  right: 0;
+  bottom: 3px;
+  left: 0;
+  height: 2px;
+  background: var(--caramel);
+  content: '';
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .24s ease;
+}
+.site-header .public-header-actions .public-join-link {
+  position: relative;
+  background: var(--coffee-brown);
+  color: var(--white);
+  border: 1px solid var(--coffee-brown);
+  box-shadow: none;
+  text-decoration: none;
+}
+.site-header .public-join-link::after { right: 16px; left: 16px; bottom: 6px; background: var(--cream); }
+.site-header .public-header-actions .public-join-link:hover { background: var(--espresso); color: var(--white); transform: none; }
+.site-header .public-join-link[aria-current="page"] {
+  background: var(--caramel);
+  color: var(--espresso);
+  border-color: var(--coffee-brown);
+}
+.site-header .public-join-link[aria-current="page"]::after { background: var(--espresso); }
+.site-header .public-header-actions .public-join-link[aria-current="page"]:hover {
+  background: var(--caramel);
+  color: var(--espresso);
+}
+.site-header .public-login-link:hover::after,
+.site-header .public-login-link:focus-visible::after,
+.site-header .public-login-link[aria-current="page"]::after,
+.site-header .public-join-link:hover::after,
+.site-header .public-join-link:focus-visible::after,
+.site-header .public-join-link[aria-current="page"]::after { transform: scaleX(1); }
+.site-header .public-header-actions a:focus-visible { outline: 2px solid var(--caramel); outline-offset: 3px; }
+.member-nav {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  border-top: 1px solid var(--border);
+  margin-top: 12px;
+  padding: 3px 0;
+}
+.member-nav a { font-size: 12px; font-weight: 600; }
+
+/* The home header sits over the hero and gains a background on scroll. */
+.site-header.home-site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  min-height: 76px;
+  background: transparent;
+  border-color: transparent;
+  transition: background-color .3s ease, border-color .3s ease;
+}
+.site-header.home-site-header.is-scrolled,
+.site-header.home-site-header:has(.main-nav.is-open) {
+  background: var(--cream);
+  border-color: var(--border);
+}
+.home-site-header:not(.is-scrolled):not(:has(.main-nav.is-open)) .brand b,
+.home-site-header:not(.is-scrolled):not(:has(.main-nav.is-open)) .brand small,
+.home-site-header:not(.is-scrolled):not(:has(.main-nav.is-open)) .public-nav-links a,
+.home-site-header:not(.is-scrolled):not(:has(.main-nav.is-open)) .public-header-actions .public-login-link,
+.home-site-header:not(.is-scrolled):not(:has(.main-nav.is-open)) .site-menu-toggle { color: var(--cream); }
+.home-site-header:not(.is-scrolled):not(:has(.main-nav.is-open)) .public-nav-links a::after,
+.home-site-header:not(.is-scrolled):not(:has(.main-nav.is-open)) .public-login-link::after { background: var(--burnt-orange); }
+.home-site-header:not(.is-scrolled):not(:has(.main-nav.is-open)) .public-header-actions .public-join-link {
+  background: var(--burnt-orange);
+  border-color: var(--burnt-orange);
+  color: var(--espresso);
+}
+.home-site-header:not(.is-scrolled):not(:has(.main-nav.is-open)) .public-join-link::after { background: var(--espresso); }
+.home-hero .home-hero-inner { min-height: 100vh; min-height: 100svh; padding-top: 100px; padding-bottom: 56px; }
+.home-main > section[id] { scroll-margin-top: var(--home-header-height, 76px); }
+.home-main > #home { scroll-margin-top: 0; }
+.home-hero .home-hero-visual { height: clamp(300px, 68vh, 650px); }
+/* The opening elements enter gently as soon as the page loads. */
+@keyframes hero-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes hero-photo-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.home-hero-copy .home-eyebrow,
+.home-hero-copy h1, .home-hero-copy > p,
+.home-hero-actions, .home-hero-note {
+  animation: hero-enter .75s ease-out both;
+}
+.home-hero-copy .home-eyebrow { display: inline-block; animation-delay: .08s; }
+.home-hero-copy h1 { animation-delay: .16s; }
+.home-hero-copy > p { animation-delay: .24s; }
+.home-hero-actions { animation-delay: .32s; }
+.home-hero-note { animation-delay: .4s; }
+.home-hero-visual { animation: hero-photo-enter 1s ease-out .2s both; }
+.reveal-on-scroll:not(.is-visible):not(:focus-within) { opacity: 0; }
+.reveal-on-scroll.is-visible {
+  animation: scroll-arrive .85s ease-out var(--reveal-delay, 100ms) both;
+}
+.reveal-on-scroll:focus-within { animation: none; opacity: 1; }
+@keyframes scroll-arrive {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.home-menu-image img, .home-story-image img { transition: transform .65s ease; }
+.home-menu-card:hover .home-menu-image img,
+.home-story-image:hover img { transform: scale(1.015); }
+
+/* Member pages use the same paper, ink and coffee tones as the landing page. */
+.member-main { width: min(1120px, calc(100% - 48px)); }
+.member-main .welcome-row { padding-bottom: 23px; border-bottom: 1px solid var(--border); }
+.member-main h1 { color: var(--espresso); text-transform: uppercase; font-size: clamp(36px, 5vw, 58px); }
+.member-main .eyebrow, .admin-main .eyebrow { color: #925020; }
+.member-main .loyalty-card {
+  background: var(--espresso);
+  border: 1px solid var(--coffee-brown);
+  border-radius: 10px 70px 10px 10px;
+  box-shadow: 0 10px 25px rgba(36, 22, 15, .12);
+}
+.member-main .panel, .member-main .reward-tile, .member-main .member-offer-card {
+  border-color: var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  box-shadow: 0 4px 14px rgba(74, 44, 32, .04);
+}
+.member-main .level-panel { background: var(--warm-beige); }
+.member-main .reward-star, .member-main .history-icon { color: var(--coffee-brown); background: var(--warm-beige); }
+.member-main .progress-track span { background: var(--caramel); }
+.member-main .section-heading { border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+
+/* The workspace keeps the dark coffee rail and lighter paper surfaces. */
+.admin-body .admin-sidebar { background: var(--espresso); border-color: var(--coffee-brown); }
+.admin-sidebar .admin-brand, .admin-sidebar .admin-profile b { color: var(--cream); }
+.admin-sidebar .admin-brand small, .admin-sidebar .admin-profile small,
+.admin-sidebar .side-nav-label, .admin-sidebar .sidebar-bottom small { color: #cbb7a3; }
+.admin-sidebar .admin-side-nav a { color: #e2d1bd; border-radius: 4px; }
+.admin-sidebar .admin-side-nav a:hover, .admin-sidebar .admin-side-nav a.current { background: var(--coffee-brown); color: var(--cream); }
+.admin-sidebar .admin-side-nav a.current { box-shadow: inset 3px 0 var(--burnt-orange); }
+.admin-sidebar .admin-side-nav .side-nav-icon { color: #e2ae78; }
+.admin-sidebar .sidebar-bottom { color: var(--cream); }
+.admin-sidebar .admin-account-bottom, .admin-sidebar .admin-profile { border-color: #62483a; }
+.admin-sidebar .sidebar-signout { background: var(--coffee-brown); border-color: #62483a; color: var(--cream); }
+.admin-body .admin-topbar { background: var(--cream); }
+.admin-main .admin-page-head { padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+.admin-main .admin-page-head h1 { text-transform: uppercase; }
+.admin-main .panel, .admin-stat-card, .management-links a { border-radius: 8px; }
+.admin-stat-card { border-top: 3px solid var(--caramel); }
+.admin-stat-top { font-size: 12px; }
+.admin-stat-card small, .management-links a > span:last-child { font-size: 11px; }
+.admin-main .admin-chart-day span { background: var(--caramel); }
+.admin-topbar { position: relative; }
+.admin-site-links { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.admin-site-links a { padding: 8px 5px; border-bottom: 2px solid transparent; color: var(--coffee-brown); font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.admin-site-links a:hover, .admin-site-links a:focus-visible { border-bottom-color: var(--caramel); }
+@media (min-width: 1250px) {
+  .admin-site-links { position: absolute; left: 50%; transform: translateX(-50%); margin: 0; }
+}
+
+@media (max-width: 1050px) and (min-width: 851px) {
+  .site-header { padding-inline: 18px; gap: 0 8px; }
+  .site-header .public-nav-links a { padding-inline: 7px; font-size: 11px; }
+  .site-header .public-header-actions { gap: 8px; }
+  .site-header .brand b { font-size: 16px; }
+}
+@media (max-width: 850px) {
+  .site-header { grid-template-columns: minmax(0, 1fr) 40px; gap: 8px; }
+  .site-header .public-nav { display: flex; grid-column: 1 / -1; }
+  .site-header .public-nav-links { display: flex; align-items: stretch; }
+  .site-header .public-header-actions { align-self: stretch; justify-self: stretch; }
+  .site-header .public-nav-links a[aria-current="location"]::after { display: block; }
+  .site-header .public-nav-links a:hover { background: transparent; }
+  .member-nav { grid-column: 1 / -1; margin-top: 0; gap: 5px; flex-wrap: wrap; }
+  .member-main { width: calc(100% - 32px); }
+  .admin-topbar { height: auto; min-height: 60px; flex-wrap: wrap; gap: 6px 12px; padding-block: 10px; }
+  .admin-site-links { width: 100%; margin: 0; justify-content: center; flex-wrap: wrap; }
+}
+@media (max-width: 760px) {
+  .home-hero .home-hero-inner { gap: 20px; padding-top: 86px; padding-bottom: 42px; }
+  .home-hero .home-hero-visual { height: clamp(180px, 30svh, 360px); }
+  .home-hero .home-hero-copy > p { margin: 14px 0; }
+  .home-hero .home-hero-note { margin-top: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header.home-site-header { transition: none; }
+  .home-menu-image img, .home-story-image img { transition: none; }
+  .site-header .public-nav-links a::after, .member-nav a::after { transition: none; }
+  .site-header .public-login-link::after, .site-header .public-join-link::after { transition: none; }
+}

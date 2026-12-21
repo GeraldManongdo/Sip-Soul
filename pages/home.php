@@ -10,7 +10,9 @@ $campaignEnd = setting('campaign_end_date');
 $eligibilityNote = setting('reward_eligibility_note', 'Stamps are added after a staff-verified purchase of a qualifying drink.');
 $pageTitle = 'Good coffee. Good moments.';
 $activePage = 'home';
-$navUser = null;
+$navUser = current_user();
+$clubLink = $navUser ? url('index.php') : url('pages/register.php');
+$clubLabel = $navUser ? ($navUser['role'] === 'customer' ? 'Open my card' : 'Open dashboard') : 'Join the rewards club';
 require __DIR__ . '/../includes/header.php';
 ?>
 <section class="home-hero" id="home">
@@ -19,7 +21,7 @@ require __DIR__ . '/../includes/header.php';
       <span class="home-eyebrow">Freshly brewed, always made with heart</span>
       <h1>Life is better<br>with a good cup<br>of coffee.</h1>
       <p>From your first morning sip to your afternoon pick-me-up, we make every cup with carefully selected beans, thoughtful craft, and a little extra love.</p>
-      <div class="home-hero-actions"><a class="home-button home-button-orange" href="#coffee">Explore our coffee <span aria-hidden="true">↘</span></a><a class="home-button home-button-outline" href="<?= e(url('pages/register.php')) ?>">Join the rewards club</a></div>
+      <div class="home-hero-actions"><a class="home-button home-button-orange" href="#coffee">Explore our coffee <span aria-hidden="true">↘</span></a><a class="home-button home-button-outline" href="<?= e($clubLink) ?>"><?= e($clubLabel) ?></a></div>
       <span class="home-hero-note">Your next favorite cup is waiting.</span>
     </div>
     <div class="home-hero-visual">
@@ -62,7 +64,7 @@ require __DIR__ . '/../includes/header.php';
   <div class="home-rewards-wrap">
     <div class="home-rewards-copy"><span class="home-eyebrow">Your coffee routine, rewarded</span><h2>Every cup brings you closer to a free one.</h2><p>Your favorite coffee should give a little something back. Join the SIP &amp; SOUL Rewards Club, collect a stamp with each qualifying purchase, and enjoy a treat on us.</p><p class="home-eligibility-note"><?= e($eligibilityNote) ?></p>
       <?php if ($campaignStart || $campaignEnd): ?><p class="home-campaign-note">Offer dates: <?= e($campaignStart ?: 'Start date to be confirmed') ?> — <?= e($campaignEnd ?: 'End date to be confirmed') ?></p><?php endif; ?>
-      <a class="home-button home-button-orange" href="<?= e(url('pages/register.php')) ?>">Join the rewards club <span aria-hidden="true">→</span></a>
+      <a class="home-button home-button-orange" href="<?= e($clubLink) ?>"><?= e($clubLabel) ?> <span aria-hidden="true">→</span></a>
     </div>
     <article class="home-sample-card" aria-label="Sample loyalty card: 6 of 9 purchase stamps collected">
       <div class="home-sample-card-top"><div><span>SIP &amp; SOUL REWARDS</span><h3>Good coffee.<br>Great rewards.</h3></div><span class="home-card-mark" aria-hidden="true">S&amp;S</span></div>
@@ -101,7 +103,7 @@ require __DIR__ . '/../includes/header.php';
 </section>
 
 <section class="home-final-cta" id="visit">
-  <div><span class="home-eyebrow">Good coffee. Good moments. Great rewards.</span><h2>Your next favorite cup is closer than you think.</h2><p>Come by for a good cup, and let every visit bring you closer to a little reward.</p><div class="home-hero-actions"><a class="home-button home-button-orange" href="#coffee">View the menu <span aria-hidden="true">↗</span></a><a class="home-button home-button-outline" href="<?= e(url('pages/register.php')) ?>">Join rewards</a></div></div>
+  <div><span class="home-eyebrow">Good coffee. Good moments. Great rewards.</span><h2>Your next favorite cup is closer than you think.</h2><p>Come by for a good cup, and let every visit bring you closer to a little reward.</p><div class="home-hero-actions"><a class="home-button home-button-orange" href="#coffee">View the menu <span aria-hidden="true">↗</span></a><a class="home-button home-button-outline" href="<?= e($clubLink) ?>"><?= e($navUser ? $clubLabel : 'Join rewards') ?></a></div></div>
   <span class="home-final-decoration" aria-hidden="true">SIP<br>&amp;<br>SOUL</span>
 </section>
 <?php require __DIR__ . '/../includes/footer.php'; ?>

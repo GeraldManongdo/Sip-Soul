@@ -2,10 +2,10 @@
 $pageTitle = $pageTitle ?? 'SIP & SOUL Coffee';
 $activePage = $activePage ?? '';
 $currentPublicPage = basename((string) ($_SERVER['SCRIPT_NAME'] ?? ''));
-$navUser = $activePage === 'home' ? null : ($navUser ?? current_user());
+$navUser = $navUser ?? current_user();
 $shopName = setting('shop_name', 'SIP & SOUL');
 $notice = take_flash();
-$adminWorkspace = $navUser && $navUser['role'] === 'admin' && $activePage !== 'counter';
+$adminWorkspace = $navUser && $navUser['role'] === 'admin' && !in_array($activePage, ['counter', 'home'], true);
 $noticeType = $notice['type'] ?? 'info';
 $noticeIcon = match ($noticeType) {
     'success' => '✓',
@@ -33,6 +33,7 @@ $adminSectionNames = [
   <title><?= e($pageTitle) ?> · <?= e($shopName) ?></title>
   <link rel="icon" href="<?= e(url('assets/images/bean-mark.svg')) ?>" type="image/svg+xml">
   <link rel="stylesheet" href="<?= e(url('assets/css/app.css')) ?>?v=<?= (int) filemtime(__DIR__ . '/../assets/css/app.css') ?>-<?= (int) filesize(__DIR__ . '/../assets/css/app.css') ?>">
+  <link rel="stylesheet" href="<?= e(url('assets/css/cafe-theme.css')) ?>?v=<?= (int) filemtime(__DIR__ . '/../assets/css/cafe-theme.css') ?>">
 </head>
 <body<?= $adminWorkspace ? ' class="admin-body"' : '' ?> style="--theme-accent: <?= e(theme_color()) ?>;">
 <?php if ($notice): ?>
@@ -79,10 +80,15 @@ $adminSectionNames = [
     <header class="admin-topbar">
       <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-controls="admin-sidebar" aria-expanded="false" aria-label="Open admin navigation"><span></span><span></span><span></span></button>
       <div class="admin-breadcrumb"><span><?= e($shopName) ?></span><b>/</b><strong><?= e($adminSectionNames[$activePage] ?? $pageTitle) ?></strong></div>
+      <nav class="admin-site-links" aria-label="Coffee shop website">
+        <?php foreach (['home' => 'Home', 'coffee' => 'Our Coffee', 'rewards' => 'Rewards', 'story' => 'Our Story', 'visit' => 'Contact'] as $section => $label): ?>
+          <a href="<?= e(url('pages/home.php')) ?>#<?= e($section) ?>"><?= e($label) ?></a>
+        <?php endforeach; ?>
+      </nav>
     </header>
     <main class="page-shell admin-main">
 <?php else: ?>
-<header class="site-header<?= $activePage === 'home' ? ' home-site-header' : '' ?>">
+<header class="site-header<?= $activePage === 'home' ? ' home-site-header' : '' ?><?= $navUser && $navUser['role'] === 'customer' ? ' member-site-header' : '' ?>">
   <a class="brand" href="<?= e(url($navUser ? 'index.php' : 'pages/home.php')) ?>">
     <img src="<?= e(url('assets/images/bean-mark.svg')) ?>" alt="" width="34" height="34">
     <span><b><?= e($shopName) ?></b><small>COFFEE · REWARDS</small></span>
@@ -90,7 +96,7 @@ $adminSectionNames = [
   <button class="site-menu-toggle" type="button" aria-controls="site-navigation" aria-expanded="false" aria-label="Open navigation">
     <span></span><span></span><span></span>
   </button>
-  <?php if (!$navUser): ?>
+  <?php if (!$navUser || $navUser['role'] === 'customer' || $activePage === 'home'): ?>
     <nav class="main-nav public-nav" id="site-navigation" aria-label="Main navigation">
       <div class="public-nav-links">
         <a href="<?= e(url('pages/home.php')) ?>#home">Home</a>
@@ -100,10 +106,22 @@ $adminSectionNames = [
         <a href="<?= e(url('pages/home.php')) ?>#visit">Contact</a>
       </div>
       <div class="public-header-actions">
+        <?php if ($navUser): ?>
+          <a class="public-login-link" href="<?= e(url('index.php')) ?>"><?= $navUser['role'] === 'customer' ? 'My card' : 'Dashboard' ?></a>
+          <form method="post" action="<?= e(url('actions/logout.php')) ?>"><?= csrf_field() ?><button class="public-join-link" type="submit">Sign out</button></form>
+        <?php else: ?>
         <a class="public-login-link<?= $currentPublicPage === 'login.php' ? ' current' : '' ?>" href="<?= e(url('pages/login.php')) ?>"<?= $currentPublicPage === 'login.php' ? ' aria-current="page"' : '' ?>>Log in</a>
         <a class="public-join-link<?= $currentPublicPage === 'register.php' ? ' current' : '' ?>" href="<?= e(url('pages/register.php')) ?>"<?= $currentPublicPage === 'register.php' ? ' aria-current="page"' : '' ?>>Join Rewards</a>
+        <?php endif; ?>
       </div>
     </nav>
+    <?php if ($navUser && $navUser['role'] === 'customer' && $activePage !== 'home'): ?>
+      <nav class="member-nav" aria-label="Member account">
+        <?php foreach (['card' => 'My card', 'offers' => 'Promos', 'history' => 'Activity', 'profile' => 'Account'] as $key => $label): ?>
+          <a class="<?= $activePage === $key ? 'current' : '' ?>" href="<?= e(url('pages/' . $key . '.php')) ?>"<?= $activePage === $key ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
+        <?php endforeach; ?>
+      </nav>
+    <?php endif; ?>
   <?php else: ?>
     <nav class="main-nav" id="site-navigation" aria-label="Main navigation">
       <?php if ($navUser['role'] === 'customer'): ?>
@@ -127,5 +145,5 @@ $adminSectionNames = [
     </nav>
   <?php endif; ?>
 </header>
-<main class="page-shell<?= $activePage === 'home' ? ' home-main' : '' ?>">
+<main class="page-shell<?= $activePage === 'home' ? ' home-main' : '' ?><?= $navUser && $navUser['role'] === 'customer' ? ' member-main' : '' ?>">
 <?php endif; ?>

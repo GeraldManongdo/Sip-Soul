@@ -97,3 +97,70 @@ if (toast) {
     dismiss();
   });
 }
+
+// Keep the home navigation transparent until the page starts scrolling.
+const homeHeader = document.querySelector('.home-site-header');
+if (homeHeader) {
+  const updateHomeHeader = () => homeHeader.classList.toggle('is-scrolled', window.scrollY > 24);
+  const updateHeaderHeight = () => {
+    document.documentElement.style.setProperty('--home-header-height', `${homeHeader.offsetHeight}px`);
+  };
+  window.addEventListener('scroll', updateHomeHeader, { passive: true });
+  window.addEventListener('pageshow', updateHomeHeader);
+  window.addEventListener('resize', updateHeaderHeight);
+  if ('ResizeObserver' in window) new ResizeObserver(updateHeaderHeight).observe(homeHeader);
+  homeHeader.addEventListener('click', (event) => {
+    const link = event.target.closest('.public-nav-links a[href*="#"]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const destination = new URL(link.href, window.location.href);
+    const section = document.getElementById(destination.hash.slice(1));
+    if (!section || !section.closest('.home-main')) return;
+
+    event.preventDefault();
+    const top = section.id === 'home' ? 0 : window.scrollY + section.getBoundingClientRect().top - homeHeader.offsetHeight;
+    window.scrollTo({
+      top: Math.max(0, top),
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+    });
+    if (window.location.hash !== destination.hash) window.history.pushState(null, '', destination.hash);
+  });
+  updateHeaderHeight();
+  updateHomeHeader();
+}
+
+// Reveal each element once with a small stagger as it enters the viewport.
+if ('IntersectionObserver' in window) {
+  const siblingCounts = new Map();
+  const revealElements = Array.from(document.querySelectorAll([
+    '.home-main .home-section-heading',
+    '.home-main .home-menu-card',
+    '.home-main .home-menu-foot',
+    '.home-main .home-story-image',
+    '.home-main .home-story-copy',
+    '.home-main .home-rewards-copy',
+    '.home-main .home-sample-card',
+    '.home-main .home-how-heading',
+    '.home-main .home-steps article',
+    '.home-main .home-benefit-grid article',
+    '.home-main .home-voices-intro',
+    '.home-main .home-quote-list blockquote',
+    '.home-main .home-final-cta > div'
+  ].join(',')));
+
+  revealElements.forEach((element) => {
+    const index = siblingCounts.get(element.parentElement) || 0;
+    siblingCounts.set(element.parentElement, index + 1);
+    element.style.setProperty('--reveal-delay', `${Math.min(index, 3) * 65 + 100}ms`);
+  });
+  const observer = new IntersectionObserver((entries, currentObserver) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-visible');
+      currentObserver.unobserve(entry.target);
+    });
+  }, { threshold: 0, rootMargin: '0px 0px -5% 0px' });
+  revealElements.forEach((element) => {
+    element.classList.add('reveal-on-scroll');
+    observer.observe(element);
+  });
+}
