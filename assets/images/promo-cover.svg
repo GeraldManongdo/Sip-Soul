@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675">
+  <defs>
+    <linearGradient id="poster" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#dcae78"/>
+      <stop offset=".54" stop-color="#a76444"/>
+      <stop offset="1" stop-color="#3b493d"/>
+    </linearGradient>
+    <linearGradient id="drink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8e6c6"/>
+      <stop offset="1" stop-color="#d9b183"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#poster)"/>
+  <circle cx="1010" cy="85" r="310" fill="#fff" opacity=".08"/>
+  <circle cx="100" cy="675" r="340" fill="#1e3027" opacity=".2"/>
+  <path d="M732 190h248l-26 350c-3 39-29 65-68 65h-61c-39 0-65-26-68-65z" fill="url(#drink)"/>
+  <path d="M977 260h39c44 0 62 29 56 68-5 35-31 55-68 55h-37" fill="none" stroke="#f3debd" stroke-width="25"/>
+  <ellipse cx="856" cy="190" rx="124" ry="28" fill="#4a3326"/>
+  <ellipse cx="856" cy="188" rx="108" ry="18" fill="#b8824f"/>
+  <path d="M805 151c-25-31 20-44 3-76m58 74c-22-32 22-45 3-79m56 81c-17-26 21-40 7-65" fill="none" stroke="#fff3dc" stroke-linecap="round" stroke-width="11" opacity=".72"/>
+  <path d="M143 207h405M143 247h290M143 287h350" stroke="#fff2dc" stroke-linecap="round" stroke-width="9" opacity=".58"/>
+  <circle cx="188" cy="459" r="55" fill="#f3d9b5" opacity=".88"/>
+  <path d="M167 460c12-25 34-25 46 0-12 25-34 25-46 0z" fill="#77513a"/>
+  <path d="M292 468c16-34 45-34 61 0-16 34-45 34-61 0z" fill="#77513a"/>
+</svg>
