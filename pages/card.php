@@ -41,16 +41,11 @@ require __DIR__ . '/../includes/header.php';
     </div>
     <div class="card-progress"><b><?= $displayStamps ?> of <?= $goal ?></b><span>purchase stamps collected</span><span class="progress-spacer"></span><strong class="loyalty-status <?= $rewardAvailable ? 'is-ready' : '' ?>"><?= $rewardAvailable ? 'Reward Available' : 'In Progress' ?></strong></div>
     <div class="card-footer"><span><?= e($user['name']) ?></span><span>Member since <?= e(date('M Y', strtotime($user['created_at']))) ?></span></div>
+    <button class="member-code-button" type="button" data-dialog-open="member-code-dialog"><span aria-hidden="true">▦</span> Show member code <span aria-hidden="true">→</span></button>
     <?php if ($lastRedemption): ?><p class="last-redeemed"><span>Redeemed</span> <?= e($lastRedemption['reward_name']) ?> · <?= e(date('M j, Y', strtotime($lastRedemption['created_at'] . ' UTC'))) ?></p><?php endif; ?>
   </article>
 
   <aside class="side-stack">
-    <article class="panel qr-panel">
-      <div><span class="eyebrow">At the counter</span><h2>Show your code</h2><p class="muted">Your barista will add your stamps here.</p></div>
-      <div class="qr-frame" id="member-qr" data-member-code="<?= e($user['member_code']) ?>"></div>
-      <div class="member-code"><?= e($user['member_code']) ?></div>
-      <p class="micro-copy">No phone signal? We can look up your code.</p>
-    </article>
     <article class="panel level-panel">
       <span class="eyebrow">The long game</span><h2><?= e(tier_label($user['tier'])) ?> regular</h2>
       <p class="muted"><?= (int) $user['lifetime_stamps'] ?> lifetime purchase stamps</p>
@@ -64,6 +59,17 @@ require __DIR__ . '/../includes/header.php';
     </article>
   </aside>
 </div>
+
+<dialog class="code-dialog" id="member-code-dialog" aria-labelledby="member-code-title">
+  <button class="code-dialog-close" type="button" data-dialog-close aria-label="Close code">×</button>
+  <span class="eyebrow">At the counter</span>
+  <h2 id="member-code-title">Your member code</h2>
+  <p>Show this code to your barista before completing your purchase.</p>
+  <div class="qr-frame" id="member-qr" data-member-code="<?= e($user['member_code']) ?>"></div>
+  <div class="member-code"><?= e($user['member_code']) ?></div>
+  <small>Your barista can also look up this member code.</small>
+  <button class="button button-dark button-wide" type="button" data-dialog-close>Done</button>
+</dialog>
 
 <?php if ($birthdayReady): ?>
   <section class="birthday-note"><span class="birthday-flower">✿</span><div><b>A little something for your birthday month.</b><p>Your <?= e(setting('birthday_reward_name', 'Free birthday drink')) ?> is ready at the counter.</p></div></section>

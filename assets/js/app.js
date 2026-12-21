@@ -1,3 +1,56 @@
+document.querySelectorAll('[data-ph-mobile]').forEach((input) => {
+  input.addEventListener('input', () => {
+    input.value = input.value.replace(/\D/g, '').slice(0, 11);
+  });
+});
+
+document.querySelectorAll('[data-dialog-open]').forEach((button) => {
+  button.addEventListener('click', () => document.getElementById(button.dataset.dialogOpen)?.showModal());
+});
+document.querySelectorAll('dialog.code-dialog').forEach((dialog) => {
+  dialog.querySelectorAll('[data-dialog-close]').forEach((button) => {
+    button.addEventListener('click', () => dialog.close());
+  });
+  if (dialog.hasAttribute('data-auto-open')) dialog.showModal();
+});
+
+document.querySelectorAll('[data-countdown]').forEach((timer) => {
+  const initial = Number(timer.dataset.countdown);
+  const end = Date.now() + initial * 1000;
+  const display = timer.querySelector('[role="timer"]');
+  const bar = timer.querySelector('.countdown-track i');
+  const update = () => {
+    const remaining = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    display.textContent = `${String(Math.floor(remaining / 60)).padStart(2, '0')}:${String(remaining % 60).padStart(2, '0')}`;
+    bar.style.width = `${initial ? remaining / initial * 100 : 0}%`;
+    if (!remaining) {
+      timer.classList.add('is-expired');
+      const qr = timer.closest('dialog').querySelector('.qr-frame');
+      if (qr) qr.hidden = true;
+      timer.firstElementChild.firstChild.textContent = 'Code expired · ';
+      return false;
+    }
+    return true;
+  };
+  if (update()) {
+    const interval = window.setInterval(() => {
+      if (!update()) window.clearInterval(interval);
+    }, 1000);
+  }
+});
+
+document.querySelectorAll('.member-dropdown').forEach((dropdown) => {
+  document.addEventListener('click', (event) => {
+    if (!dropdown.contains(event.target)) dropdown.open = false;
+  });
+  dropdown.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && dropdown.open) {
+      dropdown.open = false;
+      dropdown.querySelector('summary').focus();
+    }
+  });
+});
+
 document.addEventListener('submit', (event) => {
   const form = event.target.closest('form[data-confirm]');
   if (form && !window.confirm(form.dataset.confirm)) {

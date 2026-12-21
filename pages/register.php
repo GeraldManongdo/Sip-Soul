@@ -5,6 +5,7 @@ if (current_user()) {
 }
 $pageTitle = 'Join the club';
 $activePage = '';
+$inlineFormNotice = true;
 require __DIR__ . '/../includes/header.php';
 ?>
 <section class="auth-layout">
@@ -17,10 +18,11 @@ require __DIR__ . '/../includes/header.php';
   </div>
   <form class="form-card" method="post" action="<?= e(url('actions/register.php')) ?>">
     <div class="form-heading"><span class="eyebrow">SIP &amp; SOUL Rewards</span><h2>Make your card</h2><p>It only takes a minute.</p></div>
+    <?php if ($notice): ?><div class="form-notice notice-<?= e($noticeType) ?>" role="<?= e($noticeRole) ?>"><?= e($notice['message']) ?></div><?php endif; ?>
     <?= csrf_field() ?>
     <label class="field"><span>Your name</span><input name="name" autocomplete="name" required minlength="2" maxlength="80"></label>
     <div class="field-row">
-      <label class="field"><span>Phone number</span><input name="phone" type="tel" autocomplete="tel" required></label>
+      <label class="field"><span>Phone number</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="09XXXXXXXXX" maxlength="11" pattern="09[0-9]{9}" data-ph-mobile required><small>Enter 11 digits starting with 09.</small></label>
       <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
     </div>
     <label class="field"><span>Password</span><input name="password" type="password" autocomplete="new-password" minlength="8" required><small>At least 8 characters.</small></label>

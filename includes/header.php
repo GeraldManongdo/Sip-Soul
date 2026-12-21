@@ -36,7 +36,7 @@ $adminSectionNames = [
   <link rel="stylesheet" href="<?= e(url('assets/css/cafe-theme.css')) ?>?v=<?= (int) filemtime(__DIR__ . '/../assets/css/cafe-theme.css') ?>">
 </head>
 <body<?= $adminWorkspace ? ' class="admin-body"' : '' ?> style="--theme-accent: <?= e(theme_color()) ?>;">
-<?php if ($notice): ?>
+<?php if ($notice && empty($inlineFormNotice)): ?>
   <div class="notice notice-<?= e($noticeType) ?> toast" id="flash-toast" role="<?= e($noticeRole) ?>" aria-live="<?= $noticeRole === 'alert' ? 'assertive' : 'polite' ?>">
     <span class="toast-icon" aria-hidden="true"><?= e($noticeIcon) ?></span>
     <span class="toast-message"><?= e($notice['message']) ?></span>
@@ -89,14 +89,14 @@ $adminSectionNames = [
     <main class="page-shell admin-main">
 <?php else: ?>
 <header class="site-header<?= $activePage === 'home' ? ' home-site-header' : '' ?><?= $navUser && $navUser['role'] === 'customer' ? ' member-site-header' : '' ?>">
-  <a class="brand" href="<?= e(url($navUser ? 'index.php' : 'pages/home.php')) ?>">
+  <a class="brand" href="<?= e(url('pages/home.php')) ?>">
     <img src="<?= e(url('assets/images/bean-mark.svg')) ?>" alt="" width="34" height="34">
     <span><b><?= e($shopName) ?></b><small>COFFEE · REWARDS</small></span>
   </a>
   <button class="site-menu-toggle" type="button" aria-controls="site-navigation" aria-expanded="false" aria-label="Open navigation">
     <span></span><span></span><span></span>
   </button>
-  <?php if (!$navUser || $navUser['role'] === 'customer' || $activePage === 'home'): ?>
+  <?php if (!$navUser || $activePage === 'home'): ?>
     <nav class="main-nav public-nav" id="site-navigation" aria-label="Main navigation">
       <div class="public-nav-links">
         <a href="<?= e(url('pages/home.php')) ?>#home">Home</a>
@@ -115,26 +115,30 @@ $adminSectionNames = [
         <?php endif; ?>
       </div>
     </nav>
-    <?php if ($navUser && $navUser['role'] === 'customer' && $activePage !== 'home'): ?>
-      <nav class="member-nav" aria-label="Member account">
-        <?php foreach (['card' => 'My card', 'offers' => 'Promos', 'history' => 'Activity', 'profile' => 'Account'] as $key => $label): ?>
-          <a class="<?= $activePage === $key ? 'current' : '' ?>" href="<?= e(url('pages/' . $key . '.php')) ?>"<?= $activePage === $key ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
-        <?php endforeach; ?>
-      </nav>
-    <?php endif; ?>
   <?php else: ?>
-    <nav class="main-nav" id="site-navigation" aria-label="Main navigation">
+    <nav class="main-nav<?= $navUser['role'] === 'customer' ? ' member-main-nav' : '' ?>" id="site-navigation" aria-label="Main navigation">
       <?php if ($navUser['role'] === 'customer'): ?>
-        <a class="<?= $activePage === 'card' ? 'current' : '' ?>" href="<?= e(url('pages/card.php')) ?>"<?= $activePage === 'card' ? ' aria-current="page"' : '' ?>>My card</a>
-        <a class="<?= $activePage === 'offers' ? 'current' : '' ?>" href="<?= e(url('pages/offers.php')) ?>"<?= $activePage === 'offers' ? ' aria-current="page"' : '' ?>>Promos</a>
-        <a class="<?= $activePage === 'history' ? 'current' : '' ?>" href="<?= e(url('pages/history.php')) ?>"<?= $activePage === 'history' ? ' aria-current="page"' : '' ?>>Activity</a>
-        <a class="<?= $activePage === 'profile' ? 'current' : '' ?>" href="<?= e(url('pages/profile.php')) ?>"<?= $activePage === 'profile' ? ' aria-current="page"' : '' ?>>Account</a>
+        <div class="member-nav">
+          <?php foreach (['card' => 'My card', 'offers' => 'Promos'] as $key => $label): ?>
+            <a class="<?= $activePage === $key ? 'current' : '' ?>" href="<?= e(url('pages/' . $key . '.php')) ?>"<?= $activePage === $key ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
+          <?php endforeach; ?>
+        </div>
       <?php elseif ($navUser['role'] === 'cashier'): ?>
         <a class="<?= $activePage === 'counter' ? 'current' : '' ?>" href="<?= e(url('pages/counter.php')) ?>"<?= $activePage === 'counter' ? ' aria-current="page"' : '' ?>>Counter</a>
       <?php elseif ($activePage === 'counter'): ?>
         <a href="<?= e(url('pages/admin.php')) ?>">Dashboard</a>
         <a class="current" href="<?= e(url('pages/counter.php')) ?>" aria-current="page">Counter</a>
       <?php endif; ?>
+      <?php if ($navUser['role'] === 'customer'): ?>
+        <details class="member-dropdown">
+          <summary><?= e($navUser['name']) ?><span class="dropdown-chevron" aria-hidden="true"></span></summary>
+          <div class="member-dropdown-links">
+            <a class="<?= $activePage === 'profile' ? 'current' : '' ?>" href="<?= e(url('pages/profile.php')) ?>"<?= $activePage === 'profile' ? ' aria-current="page"' : '' ?>>Account</a>
+            <a class="<?= $activePage === 'history' ? 'current' : '' ?>" href="<?= e(url('pages/history.php')) ?>"<?= $activePage === 'history' ? ' aria-current="page"' : '' ?>>Activity</a>
+            <form method="post" action="<?= e(url('actions/logout.php')) ?>"><?= csrf_field() ?><button class="text-button" type="submit">Sign out</button></form>
+          </div>
+        </details>
+      <?php else: ?>
       <div class="header-user">
         <span class="user-name"><?= e($navUser['name']) ?></span>
         <form method="post" action="<?= e(url('actions/logout.php')) ?>">
@@ -142,6 +146,7 @@ $adminSectionNames = [
           <button class="text-button" type="submit">Sign out</button>
         </form>
       </div>
+      <?php endif; ?>
     </nav>
   <?php endif; ?>
 </header>

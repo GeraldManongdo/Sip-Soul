@@ -5,6 +5,7 @@ if (current_user()) {
 }
 $pageTitle = 'Sign in';
 $activePage = '';
+$inlineFormNotice = true;
 require __DIR__ . '/../includes/header.php';
 ?>
 <section class="auth-layout">
@@ -15,11 +16,12 @@ require __DIR__ . '/../includes/header.php';
     <div class="coffee-quote"><span>“</span><p>There’s always time for one more good cup.</p></div>
   </div>
   <form class="form-card" method="post" action="<?= e(url('actions/login.php')) ?>">
-    <div class="form-heading"><span class="eyebrow">Welcome back</span><h2>Sign in</h2><p>Use the email or phone number connected to your account.</p></div>
+    <div class="form-heading"><span class="eyebrow">Welcome back</span><h2>Log in</h2><p>Use the Philippine mobile number connected to your account.</p></div>
+    <?php if ($notice): ?><div class="form-notice notice-<?= e($noticeType) ?>" role="<?= e($noticeRole) ?>"><?= e($notice['message']) ?></div><?php endif; ?>
     <?= csrf_field() ?>
-    <label class="field"><span>Email or phone number</span><input name="identity" type="text" autocomplete="username" placeholder="you@example.com or 09xx xxx xxxx" required></label>
+    <label class="field"><span>Mobile number</span><input name="identity" type="tel" inputmode="numeric" autocomplete="username" placeholder="09XXXXXXXXX" maxlength="11" pattern="09[0-9]{9}" data-ph-mobile required><small>Enter 11 digits starting with 09.</small></label>
     <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
-    <button class="button button-dark button-wide" type="submit">Continue <span aria-hidden="true">→</span></button>
+    <button class="button button-dark button-wide" type="submit">Log in <span aria-hidden="true">→</span></button>
     <p class="form-footnote">New to the club? <a href="<?= e(url('pages/register.php')) ?>">Make a loyalty card</a></p>
   </form>
 </section>

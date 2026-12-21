@@ -72,12 +72,30 @@ if (is_array($issued) && !empty($issued['id']) && !empty($issued['token'])) {
     }
 }
 
-$pageTitle = 'Promos';
+$selectedOffer = null;
+if (!empty($showOfferDetail)) {
+    $requestedId = (int) ($_GET['id'] ?? 0);
+    foreach ($offers as $offer) {
+        if ((int) $offer['promo']['id'] === $requestedId) {
+            $selectedOffer = $offer;
+            break;
+        }
+    }
+    if (!$selectedOffer) {
+        http_response_code(404);
+    }
+}
+$pageTitle = $selectedOffer ? $selectedOffer['promo']['title'] : 'Promos';
 $activePage = 'offers';
 $navUser = $user;
 $pageScripts = ['assets/vendor/qrcode.js', 'assets/js/offers.js'];
 require __DIR__ . '/../includes/header.php';
 ?>
+<?php if (!empty($showOfferDetail)): ?>
+  <?php require __DIR__ . '/../includes/offer-detail.php'; ?>
+  <?php require __DIR__ . '/../includes/footer.php'; ?>
+  <?php return; ?>
+<?php endif; ?>
 <section class="welcome-row">
   <div><span class="eyebrow">Good things, just for you</span><h1>Your promos.</h1><p class="lede">Choose an offer to get a short-lived QR code. A staff member will scan and confirm it when your purchase is ready.</p></div>
   <a class="quiet-link" href="<?= e(url('pages/card.php')) ?>">Back to my card <span aria-hidden="true">↗</span></a>
@@ -85,9 +103,21 @@ require __DIR__ . '/../includes/header.php';
 
 <?php if ($issuedPromo): ?>
   <section class="panel promo-qr-card">
-    <div><span class="eyebrow">Ready at the counter</span><h2><?= e($issuedPromo['title']) ?></h2><p><?= e(promo_offer_label($issuedPromo)) ?> · <?= e(promo_frequency_label($issuedPromo)) ?></p><p class="muted">Show this code to staff before the offer is applied. It expires in 15 minutes and can only be used once.</p></div>
-    <div class="promo-qr-content"><div class="qr-frame" id="promo-qr" data-promo-token="<?= e($issuedToken) ?>"></div><strong><?= e(promo_offer_label($issuedPromo)) ?></strong><small>Account-linked promo code</small></div>
+    <div><span class="eyebrow">Ready at the counter</span><h2><?= e($issuedPromo['title']) ?></h2><p><?= e(promo_offer_label($issuedPromo)) ?> · <?= e(promo_frequency_label($issuedPromo)) ?></p></div>
+    <button class="button button-dark" type="button" data-dialog-open="promo-code-dialog">Show promo code</button>
   </section>
+  <dialog class="code-dialog" id="promo-code-dialog" data-auto-open aria-labelledby="promo-code-title">
+    <button class="code-dialog-close" type="button" data-dialog-close aria-label="Close code">×</button>
+    <span class="eyebrow">Your selected offer</span>
+    <h2 id="promo-code-title"><?= e($issuedPromo['title']) ?></h2>
+    <p>Show this code to your barista before the offer is applied.</p>
+    <div class="qr-frame" id="promo-qr" data-promo-token="<?= e($issuedToken) ?>"></div>
+    <strong><?= e(promo_offer_label($issuedPromo)) ?></strong>
+    <div class="promo-countdown" data-countdown="<?= max(0, strtotime($issuedPromo['expires_at'] . ' UTC') - time()) ?>">
+      <span>Code expires in <b role="timer" aria-live="off"></b></span>
+      <span class="countdown-track" aria-hidden="true"><i></i></span>
+    </div>
+  </dialog>
 <?php endif; ?>
 
 <section class="section-block member-offers">
@@ -102,15 +132,7 @@ require __DIR__ . '/../includes/header.php';
           <div class="member-offer-body">
             <div class="promo-titleline"><h3><?= e($promo['title']) ?></h3><span class="member-offer-status"><?= e($offer['status']) ?></span></div>
             <p><?= e($promo['description'] ?: 'A little something from the coffee club.') ?></p>
-            <?php if ($promo['offer_details']): ?><p class="member-offer-terms"><?= e($promo['offer_details']) ?></p><?php endif; ?>
-            <small><?= e(promo_frequency_label($promo)) ?> · <?= e($promo['start_date'] ?: 'Available now') ?><?= $promo['end_date'] ? ' — ' . e($promo['end_date']) : '' ?></small>
-            <?php if (str_starts_with($offer['status'], 'Add your birthday')): ?><a class="button button-outline button-small" href="<?= e(url('pages/profile.php')) ?>">Add birthday</a>
-            <?php elseif ($offer['can_redeem']): ?>
-              <form method="post" action="<?= e(url('actions/issue-promo-qr.php')) ?>" data-confirm="Generate a promo QR? This replaces any other promo QR you have open.">
-                <?= csrf_field() ?><input type="hidden" name="promo_id" value="<?= (int) $promo['id'] ?>">
-                <button class="button button-dark button-small" type="submit">Generate promo QR</button>
-              </form>
-            <?php endif; ?>
+            <a class="offer-view-link" href="<?= e(url('pages/offer.php')) ?>?id=<?= (int) $promo['id'] ?>">View offer <span aria-hidden="true">→</span></a>
           </div>
         </article>
       <?php endforeach; ?>
